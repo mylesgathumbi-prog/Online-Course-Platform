@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courses | SkillBridge Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h2>SkillBridge Academy</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="courses.html">Courses</a>
+    <a href="instructors.html">Instructors</a>
+    <a href="enrol.html">Enrol</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+<main>
+<section>
+  <h1>Our Courses</h1>
+  <div class="filters">
+    <input type="text" id="search" placeholder="Search course name...">
+    <select id="level">
+      <option value="all">All levels</option>
+      <option value="Beginner">Beginner</option>
+      <option value="Intermediate">Intermediate</option>
+      <option value="Advanced">Advanced</option>
+    </select>
+  </div>
+  <table id="courseTable">
+    <thead><tr><th>Course</th><th>Level</th><th>Duration</th><th>Fee (KES)</th></tr></thead>
+    <tbody>
+      <tr data-level="Beginner"><td>HTML &amp; CSS Basics</td><td>Beginner</td><td>4 weeks</td><td>2,000</td></tr>
+      <tr data-level="Beginner"><td>JavaScript Essentials</td><td>Beginner</td><td>6 weeks</td><td>3,000</td></tr>
+      <tr data-level="Intermediate"><td>Python Programming</td><td>Intermediate</td><td>6 weeks</td><td>4,000</td></tr>
+      <tr data-level="Intermediate"><td>React Fundamentals</td><td>Intermediate</td><td>8 weeks</td><td>5,500</td></tr>
+      <tr data-level="Advanced"><td>Machine Learning</td><td>Advanced</td><td>8 weeks</td><td>8,000</td></tr>
+    </tbody>
+  </table>
+</section>
+<section>
+  <h2>Course Outlines</h2>
+  <button class="accordion-btn">HTML &amp; CSS Basics</button>
+  <div class="panel">Week 1: HTML tags · Week 2: Forms &amp; tables · Week 3: CSS styling · Week 4: Flexbox &amp; responsive design</div>
+  <button class="accordion-btn">JavaScript Essentials</button>
+  <div class="panel">Weeks 1-2: Variables &amp; functions · Weeks 3-4: DOM &amp; events · Weeks 5-6: Forms &amp; mini project</div>
+  <button class="accordion-btn">Python Programming</button>
+  <div class="panel">Weeks 1-2: Syntax &amp; loops · Weeks 3-4: Functions &amp; files · Weeks 5-6: Project</div>
+</section>
+</main>
+<footer><p>&copy; 2026 SkillBridge Academy · Group 15 · CIT 2208</p></footer>
+<script src="script.js"></script>
+</body>
+</html>
