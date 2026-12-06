@@ -34,3 +34,49 @@ if (courseSelect) {
     });
   }
 }
+
+// ---------- CONTACT PAGE ----------
+(function () {
+  const cname = document.getElementById('cname');
+  const cemail = document.getElementById('cemail');
+  const cmsg = document.getElementById('cmsg');
+  if (!cname || !cemail || !cmsg) return;   // not the contact page
+
+  const contactForm = cname.closest('form');
+  contactForm.setAttribute('novalidate', ''); // use our messages, not the browser's
+
+  // Add an error line under each field
+  [cname, cemail, cmsg].forEach(field => {
+    const p = document.createElement('p');
+    p.className = 'error';
+    p.id = field.id + 'Error';
+    field.after(p);
+  });
+
+  // Area for the success message
+  const result = document.createElement('div');
+  contactForm.after(result);
+
+  function showError(field, msg) {
+    document.getElementById(field.id + 'Error').textContent = msg;
+    return msg === '';   // true when valid
+  }
+
+  contactForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let ok = true;
+    ok = showError(cname, cname.value.trim().length < 3 ? 'Enter your name (min 3 letters).' : '') && ok;
+    ok = showError(cemail, !emailPattern.test(cemail.value.trim()) ? 'Enter a valid email address.' : '') && ok;
+    ok = showError(cmsg, cmsg.value.trim().length < 10 ? 'Message must be at least 10 characters.' : '') && ok;
+
+    if (ok) {
+      result.className = 'success';
+      result.textContent = 'Thank you ' + cname.value.trim() + '! We have received your message and will reply soon.';
+      contactForm.reset();
+    } else {
+      result.className = '';
+      result.textContent = '';
+    }
+  });
+})();
