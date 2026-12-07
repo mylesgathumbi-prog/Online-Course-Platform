@@ -124,3 +124,32 @@ if (courseSelect) {
     a.textContent = s ? 'Dashboard' : 'Login';
     nav.appendChild(a);
 })();
+
+// ---------- ADMIN EMAIL ALERT (EmailJS) ----------
+(function () {
+  const msg = document.getElementById('formMessage');
+  if (!msg || typeof emailjs === 'undefined') return;   // only on the enrol page
+
+  emailjs.init({ publicKey: '0crdkqujaKEw9hYln' });
+
+  let lastSent = null;
+  new MutationObserver(() => {
+    if (msg.className !== 'success') return;             // only after a valid enrolment
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('sb_enrolments')) || []; } catch (e) {}
+    const last = list[list.length - 1];
+    if (!last || last.id === lastSent) return;           // send each enrolment once
+    lastSent = last.id;
+
+    emailjs.send('service_eakfzfo', 'template_o92m6di', {
+      name: last.name,
+      email: last.email,
+      phone: last.phone,
+      course: last.course,
+      date: last.date
+    }).then(
+      () => console.log('Admin email sent'),
+      err => console.warn('Admin email failed', err)
+    );
+  }).observe(msg, { attributes: true, childList: true, characterData: true, subtree: true });
+})();
