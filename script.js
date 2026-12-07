@@ -38,8 +38,23 @@ if (form) {
     ok = setError('course', form.course.value === '' ? 'Please choose a course.' : '') && ok;
     ok = setError('terms', !form.terms.checked ? 'You must accept the terms.' : '') && ok;
     const msg = document.getElementById('formMessage');
-    if (ok) {
-      msg.className = 'success';
+      if (ok) {
+          // save the enrolment so the dashboards can show it
+          try {
+              const list = JSON.parse(localStorage.getItem('sb_enrolments')) || [];
+              list.push({
+                  id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                  name: form.fullName.value.trim(),
+                  email: form.email.value.trim().toLowerCase(),
+                  phone: form.phone.value,
+                  course: form.course.value,
+                  date: new Date().toISOString().slice(0, 10),
+                  status: 'pending',
+                  progress: 0
+              });
+              localStorage.setItem('sb_enrolments', JSON.stringify(list));
+          } catch (err) { }
+          msg.className = 'success';
       msg.textContent = 'Thank you ' + form.fullName.value.trim() + '! You are enrolled in ' + form.course.value + '.';
       form.reset();
     } else {

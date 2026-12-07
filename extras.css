@@ -1,0 +1,19 @@
+/* ---------- DARK MODE ---------- */
+[data-theme="dark"]{--light:#0f172a;--dark:#0b1220;--main:#4f7cff}
+[data-theme="dark"] body{color:#e5e7eb}
+[data-theme="dark"] section{background:#1e293b}
+[data-theme="dark"] h1,[data-theme="dark"] h2,[data-theme="dark"] h3{color:#f1f5f9}
+[data-theme="dark"] th,[data-theme="dark"] td{border-color:#334155}
+[data-theme="dark"] .card{border-color:#334155}
+[data-theme="dark"] .panel{background:#273449;color:#e5e7eb}
+[data-theme="dark"] form input,
+[data-theme="dark"] form select,
+[data-theme="dark"] form textarea,
+[data-theme="dark"] .filters input,
+[data-theme="dark"] .filters select{background:#0f172a;color:#e5e7eb;border-color:#475569}
+[data-theme="dark"] .error{color:#f87171}
+[data-theme="dark"] .success{background:#14532d;color:#bbf7d0}
+
+/* the toggle button */
+.theme-toggle{background:transparent;border:1px solid #fff;color:#fff;padding:.4rem .9rem;border-radius:20px;font-size:.9rem}
+.theme-toggle:hover{background:var(--main)}

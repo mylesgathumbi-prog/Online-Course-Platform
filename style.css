@@ -28,3 +28,7 @@ form input[type=checkbox]{width:auto}
 .panel.open{display:block}
 footer{background:var(--dark);color:#fff;text-align:center;padding:1rem}
 @media(max-width:600px){header{flex-direction:column}nav a{display:inline-block;margin:.2rem}th,td{font-size:.8rem;padding:.4rem}}
+.card img {
+    object-fit: cover;
+    object-position: center top
+}
