@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SkillBridge Academy</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="extras.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <header>
+        <h2>SkillBridge Academy</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="instructors.html">Instructors</a>
+            <a href="enrol.html">Enrol</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+    <main>
+        <section class="login-box">
+            <h1>Login</h1>
+            <form id="loginForm" novalidate>
+                <label for="role">I am a</label>
+                <select id="role"><option value="student">Student</option><option value="admin">Admin</option></select>
+                <label for="lname">Full name</label>
+                <input type="text" id="lname">
+                <label for="lemail">Email</label>
+                <input type="email" id="lemail">
+                <div id="pwWrap" hidden>
+                    <label for="lpass">Admin password</label>
+                    <input type="password" id="lpass">
+                </div>
+                <p class="error" id="loginError"></p>
+                <button type="submit">Login</button>
+            </form>
+            <p style="margin-top:1rem;font-size:.85rem">Demo only: students log in with the email they enrolled with. Admin password: <code>admin123</code>.</p>
+        </section>
+    </main>
+    <footer><p>&copy; 2026 SkillBridge Academy · Group 15 · CIT 2208</p></footer>
+    <script src="script.js"></script>
+    <script src="extras.js"></script>
+    <script src="dash.js"></script>
+    <script>
+const role = document.getElementById('role');
+role.addEventListener('change', () => { document.getElementById('pwWrap').hidden = role.value !== 'admin'; });
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('lname').value.trim();
+  const email = document.getElementById('lemail').value.trim().toLowerCase();
+  const err = document.getElementById('loginError');
+  if (name.length < 3) return err.textContent = 'Enter your full name.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err.textContent = 'Enter a valid email.';
+  if (role.value === 'admin' && document.getElementById('lpass').value !== 'admin123')
+    return err.textContent = 'Wrong admin password.';
+  DB.set('sb_session', { role: role.value, name, email });
+  location.href = role.value === 'admin' ? 'admin.html' : 'student.html';
+});
+    </script>
+</body>
+</html>

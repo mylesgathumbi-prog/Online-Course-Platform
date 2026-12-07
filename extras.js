@@ -111,3 +111,16 @@ if (courseSelect) {
 
   header.appendChild(btn);
 })();
+
+// ---------- NAV: Login / Dashboard link ----------
+(function () {
+    const nav = document.querySelector('header nav');
+    if (!nav || nav.querySelector('.auth-link')) return;
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('sb_session')); } catch (e) { }
+    const a = document.createElement('a');
+    a.className = 'auth-link';
+    a.href = s ? (s.role === 'admin' ? 'admin.html' : 'student.html') : 'login.html';
+    a.textContent = s ? 'Dashboard' : 'Login';
+    nav.appendChild(a);
+})();
