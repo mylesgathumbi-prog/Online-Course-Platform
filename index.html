@@ -143,6 +143,7 @@
 				<a href="instructors.html">Instructors</a>
 				<a href="enrol.html">Enrol</a>
 				<a href="contact.html">Contact</a>
+				<a href="#" id="adminLink">Admin</a>
 			</nav>
 		</header>
 
@@ -337,8 +338,42 @@
 		<footer>
 			<p>&copy; 2026 SkillBridge Academy · Group 15 · CIT 2208</p>
 		</footer>
+		<dialog id="adminDialog" class="admin-dialog">
+			<form id="adminForm" novalidate>
+				<h2>Admin login</h2>
+				<label for="aEmail">Email</label>
+				<input type="email" id="aEmail" autocomplete="username">
+				<label for="aPass">Password</label>
+				<input type="password" id="aPass" autocomplete="current-password">
+				<p class="error" id="aError"></p>
+				<button type="submit">Login</button>
+				<button type="button" id="aCancel">Cancel</button>
+			</form>
+		</dialog>
+		<script src="dash.js"></script>
 		<script src="script.js"></script>
 		<script src="extras.js"></script>
+		<script>
+			document.getElementById('adminLink').addEventListener('click', function (e) {
+				e.preventDefault();
+				var s = session();
+				if (s && s.role === 'admin') { location.href = 'admin.html'; return; }
+				document.getElementById('adminDialog').showModal();
+			});
+			document.getElementById('aCancel').addEventListener('click', function () {
+				document.getElementById('adminDialog').close();
+			});
+			document.getElementById('adminForm').addEventListener('submit', async function (e) {
+				e.preventDefault();
+				var err = document.getElementById('aError');
+				var email = document.getElementById('aEmail').value.trim();
+				if (!EMAIL_RE.test(email)) { err.textContent = 'Enter a valid email.'; return; }
+				try {
+					if (await adminLogin(email, document.getElementById('aPass').value)) location.href = 'admin.html';
+					else err.textContent = 'Wrong admin email or password.';
+				} catch (x) { err.textContent = 'Login failed. Open the site through a local server.'; }
+			});
+		</script>
 		<script>
 			(function () {
 			var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
