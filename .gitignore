@@ -1,0 +1,5 @@
+.vs/
+node_modules/
+server/.env
+server/payments.json
+.env

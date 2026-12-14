@@ -22,6 +22,7 @@
     <main>
         <section>
             <div class="topbar"><h1>Admin Dashboard</h1><button type="button" onclick="logout()">Logout</button></div>
+            <p id="aMsg" role="status"></p>
             <div class="stats">
                 <div class="stat"><strong id="aTotal">0</strong>Total enrolments</div>
                 <div class="stat"><strong id="aPending">0</strong>Pending approval</div>
@@ -34,7 +35,7 @@
             <div class="filters"><input type="text" id="aSearch" placeholder="Search by name, email or course..."></div>
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Student</th><th>Email</th><th>Course</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                    <thead><tr><th>Student</th><th>Email</th><th>Course</th><th>Date</th><th>Payment (M-Pesa)</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody id="aRows"></tbody>
                 </table>
             </div>
@@ -51,36 +52,90 @@
         </section>
     </main>
     <footer><p>&copy; 2026 SkillBridge Academy · Group 15 · CIT 2208</p></footer>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+    <script src="config.js"></script>
     <script src="script.js"></script>
     <script src="extras.js"></script>
     <script src="dash.js"></script>
     <script>
+// EmailJS template ID for approvals is set in config.js
+emailjs.init({ publicKey: '0crdkqujaKEw9hYln' });
+const aMsg = document.getElementById('aMsg');
+const say = (text, ok) => { aMsg.className = ok ? 'success' : 'error'; aMsg.textContent = text; };
+
+// send "approved" email to the address the student typed when enrolling
+function emailStudent(e) {
+  return emailjs.send('service_eakfzfo', APPROVAL_TEMPLATE, {
+    to_name: e.name, to_email: e.email, course: e.course,
+    amount: e.payment ? e.payment.amount : '', mpesa_code: e.payment ? e.payment.code : ''
+  });
+}
+
 if (requireRole('admin')) {
   const q = document.getElementById('aSearch');
+  const paid = e => e.payment && e.payment.status === 'paid';
+  const reversed = e => e.payment && e.payment.status === 'reversed';
   function render() {
     const all = getEnrolments();
-    const fee = n => (COURSES.find(c => c.name === n) || { fee: 0 }).fee;
     document.getElementById('aTotal').textContent = all.length;
     document.getElementById('aPending').textContent = all.filter(e => e.status === 'pending').length;
     document.getElementById('aStudents').textContent = new Set(all.map(e => e.email.toLowerCase())).size;
-    document.getElementById('aRevenue').textContent = all.filter(e => e.status === 'approved').reduce((t, e) => t + fee(e.course), 0).toLocaleString();
+    document.getElementById('aRevenue').textContent = all.filter(paid).reduce((t, e) => t + e.payment.amount, 0).toLocaleString();
     const term = q.value.toLowerCase();
     const shown = all.filter(e => (e.name + e.email + e.course).toLowerCase().includes(term));
     document.getElementById('aEmpty').hidden = all.length > 0;
+    // NOTE: passwords are never shown here (no password field is stored or displayed)
     document.getElementById('aRows').innerHTML = shown.map(e => `
       <tr><td>${esc(e.name)}</td><td>${esc(e.email)}</td><td>${esc(e.course)}</td><td>${esc(e.date)}</td>
+      <td>${paid(e) ? 'KES ' + e.payment.amount.toLocaleString() + '<br><small>' + esc(e.payment.code) + '</small>' + (e.payment.sandboxUnconfirmed ? '<br><small>(sandbox test, not confirmed by Safaricom)</small>' : '') : (reversed(e) ? '<s>KES ' + e.payment.amount.toLocaleString() + '</s><br><small>Reversed ' + esc(e.payment.reversedOn) + '</small>' : '<span class="badge pending">Unpaid</span>')}</td>
       <td><span class="badge ${e.status}">${e.status}</span></td>
-      <td>${e.status === 'pending' ? `<button class="small-btn" data-act="approve" data-id="${e.id}">Approve</button>` : ''}
+      <td>${e.status === 'pending' && paid(e) ? `<button class="small-btn" data-act="approve" data-id="${e.id}">Approve</button>` : ''}
+          ${e.status === 'approved' && !e.emailSent ? `<button class="small-btn" data-act="resend" data-id="${e.id}">Resend email</button>` : ''}
+          ${paid(e) ? `<button class="small-btn danger" data-act="reverse" data-id="${e.id}">Reverse payment</button>` : ''}
           <button class="small-btn danger" data-act="delete" data-id="${e.id}">Delete</button></td></tr>`).join('');
     document.getElementById('cRows').innerHTML = COURSES.map(c => `
       <tr><td>${esc(c.name)}</td><td>${c.level}</td><td>${c.fee.toLocaleString()}</td>
       <td>${all.filter(e => e.course === c.name).length}</td></tr>`).join('');
   }
-  document.getElementById('aRows').addEventListener('click', ev => {
+  document.getElementById('aRows').addEventListener('click', async ev => {
     const { act, id } = ev.target.dataset; if (!act) return;
     let list = getEnrolments();
-    if (act === 'approve') list.forEach(e => { if (e.id === id) e.status = 'approved'; });
+    const item = list.find(e => e.id === id);
     if (act === 'delete' && confirm('Delete this enrolment?')) list = list.filter(e => e.id !== id);
+    if (act === 'reverse' && item && confirm('Reverse this payment of KES ' + item.payment.amount + '? The enrolment will be cancelled.')) {
+      const today = new Date().toISOString().slice(0, 10);
+      let note = 'Payment ' + item.payment.code + ' reversed on the website. Remember to also reverse it on M-Pesa.';
+      if (typeof PAYMENT_MODE !== 'undefined' && PAYMENT_MODE === 'daraja') {
+        // ask the server to reverse it through Safaricom (needs the 10-character M-Pesa receipt code)
+        let receipt = item.payment.receiptKnown ? item.payment.code : (prompt('Enter the M-Pesa receipt code from the SMS (10 characters):') || '').trim().toUpperCase();
+        try {
+          const r = await fetch('/api/reverse', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                  body: JSON.stringify({ receipt, amount: item.payment.amount }) });
+          const j = await r.json();
+          if (!r.ok) { say('Reversal not sent: ' + (j.error || 'failed'), false); return; }
+          note = 'Reversal request sent to Safaricom for ' + receipt + '.';
+        } catch (err) { say('Payment server is not running, so the reversal was not sent.', false); return; }
+      }
+      item.payment.status = 'reversed'; item.payment.reversedOn = today;
+      item.status = 'cancelled';
+      const pays = getPayments();                       // keep the payments record in step
+      pays.forEach(p => { if (p.code === item.payment.code) { p.status = 'reversed'; p.reversedOn = today; } });
+      savePayments(pays);
+      say(note, true);
+    }
+    if ((act === 'approve' || act === 'resend') && item) {
+      if (!paid(item)) { say('Cannot approve: this enrolment has not been paid for.', false); return; }
+      item.status = 'approved';
+      saveEnrolments(list); render();
+      try {
+        await emailStudent(item);
+        item.emailSent = true;
+        say('Approved. Email sent to ' + item.email + '.', true);
+      } catch (err) {
+        item.emailSent = false;
+        say('Approved, but the email to ' + item.email + ' failed. Use "Resend email". ' + (err.text || ''), false);
+      }
+    }
     saveEnrolments(list); render();
   });
   q.addEventListener('input', render);

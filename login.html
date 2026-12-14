@@ -25,18 +25,20 @@
             <form id="loginForm" novalidate>
                 <label for="role">I am a</label>
                 <select id="role"><option value="student">Student</option><option value="admin">Admin</option></select>
-                <label for="lname">Full name</label>
-                <input type="text" id="lname">
+                <div id="nameWrap">
+                    <label for="lname">Full name</label>
+                    <input type="text" id="lname">
+                </div>
                 <label for="lemail">Email</label>
                 <input type="email" id="lemail">
                 <div id="pwWrap" hidden>
-                    <label for="lpass">Admin password</label>
+                    <label for="lpass">Password</label>
                     <input type="password" id="lpass">
                 </div>
                 <p class="error" id="loginError"></p>
                 <button type="submit">Login</button>
             </form>
-            <p style="margin-top:1rem;font-size:.85rem">Demo only: students log in with the email they enrolled with. Admin password: <code>admin123</code>.</p>
+            <p style="margin-top:1rem;font-size:.85rem">Students log in with the email they enrolled with. Admin details are checked against <code>data/admin.json</code>.</p>
         </section>
     </main>
     <footer><p>&copy; 2026 SkillBridge Academy · Group 15 · CIT 2208</p></footer>
@@ -45,18 +47,28 @@
     <script src="dash.js"></script>
     <script>
 const role = document.getElementById('role');
-role.addEventListener('change', () => { document.getElementById('pwWrap').hidden = role.value !== 'admin'; });
-document.getElementById('loginForm').addEventListener('submit', e => {
+role.addEventListener('change', () => {
+  const isAdmin = role.value === 'admin';
+  document.getElementById('pwWrap').hidden = !isAdmin;
+  document.getElementById('nameWrap').hidden = isAdmin;   // admin name comes from the JSON file
+});
+document.getElementById('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = document.getElementById('lname').value.trim();
   const email = document.getElementById('lemail').value.trim().toLowerCase();
   const err = document.getElementById('loginError');
+  err.textContent = '';
+  if (!EMAIL_RE.test(email)) return err.textContent = 'Enter a valid email.';
+  if (role.value === 'admin') {
+    try {
+      const ok = await adminLogin(email, document.getElementById('lpass').value);
+      if (!ok) return err.textContent = 'Wrong admin email or password.';
+    } catch (x) { return err.textContent = 'Login failed. Open the site through a local server (Live Server).'; }
+    return location.href = 'admin.html';
+  }
   if (name.length < 3) return err.textContent = 'Enter your full name.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err.textContent = 'Enter a valid email.';
-  if (role.value === 'admin' && document.getElementById('lpass').value !== 'admin123')
-    return err.textContent = 'Wrong admin password.';
-  DB.set('sb_session', { role: role.value, name, email });
-  location.href = role.value === 'admin' ? 'admin.html' : 'student.html';
+  DB.set('sb_session', { role: 'student', name, email });
+  location.href = 'student.html';
 });
     </script>
 </body>
